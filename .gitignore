@@ -1,8 +1,15 @@
-# Tệp biên dịch
+# Tệp biên dịch và đóng gói
 bin/
 out/
+build-jar/
 *.class
+*.jar
+!lib/*.jar
 sources.txt
+sources-jar.txt
+
+# Dữ liệu máy chủ sinh ra khi chạy
+data/
 
 # IDE
 .vscode/
@@ -18,3 +25,6 @@ PLAN.md
 
 # Kết quả kiemthu.bat đổi mỗi lần chạy, chỉ dùng để dán vào báo cáo
 docs/ket-qua-kiem-thu.txt
+
+# Nguồn LaTeX của báo cáo: báo cáo nộp bản in, không đưa lên git
+bao-cao/

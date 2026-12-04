@@ -11,6 +11,7 @@ Bài tập lớn AJP201 (Java nâng cao, ĐH Kiến trúc Đà Nẵng). Khách l
 src/vn/dau/xephang/
   model/      LoaiDichVu, Ve, LuotPhucVu, KetQua   (dữ liệu, kiểu kết quả dùng chung)
   nghiepvu/   cấp số, hàng đợi, quầy, bảng, thống kê (không phụ thuộc mạng)
+  luutru/     LichSuCsv, LuuTruException          (lưu và nạp lịch sử phục vụ)
   mang/       máy chủ TCP, ClientHandler, máy khách
 test/         JUnit 5, cùng cấu trúc package với src/
 lib/          junit-platform-console-standalone-1.11.4.jar
@@ -54,6 +55,16 @@ java -cp bin vn.dau.xephang.mang.MayKhach localhost 5000
 | `THOAT` | mọi người | ngắt kết nối |
 
 Giới hạn: 100 vé chờ mỗi loại, 20 kết nối cùng lúc. Phản hồi lỗi bắt đầu bằng `LOI`.
+
+Lịch sử phục vụ được lưu vào `data/lich-su.csv` (trong thư mục đang đứng khi chạy máy chủ) mỗi khi bảng thay đổi, và được nạp lại khi máy chủ khởi động, nên thống kê không mất sau khi tắt. Tệp hỏng thì máy chủ báo dòng hỏng và dừng, không ghi đè lên dữ liệu cũ.
+
+## Đóng gói jar
+
+```
+dong-goi.bat
+java -jar LaySoThuTu.jar 5000
+java -cp LaySoThuTu.jar vn.dau.xephang.mang.MayKhach localhost 5000
+```
 
 ## Kiểm thử bằng một lệnh
 
