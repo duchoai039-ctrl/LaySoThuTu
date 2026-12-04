@@ -37,7 +37,7 @@ public final class ThongKe {
         return "THONGKE da phuc vu " + ds.size()
                 + " | cho TB (giay) theo loai " + choTrungBinhTheoLoai(ds)
                 + " | so khach theo quay " + soKhachTheoQuay(ds)
-                + " | cho TB cao diem " + caoDiem.getOrDefault(true, 0.0)
-                + ", gio thuong " + caoDiem.getOrDefault(false, 0.0);
+                + " | cho TB cao diem " + (caoDiem.containsKey(true) ? caoDiem.get(true) : "chua co")
+                + ", gio thuong " + (caoDiem.containsKey(false) ? caoDiem.get(false) : "chua co");
     }
 }

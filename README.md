@@ -29,4 +29,30 @@ javac --release 21 -encoding UTF-8 -d bin -cp lib\junit-platform-console-standal
 java -jar lib\junit-platform-console-standalone-1.11.4.jar execute -cp bin --scan-class-path
 ```
 
-Lệnh chạy máy chủ, máy khách và `kiemthu.bat` sẽ được bổ sung khi làm xong phần mạng và phần kiểm thử.
+## Chạy chương trình (sau khi biên dịch)
+
+Máy chủ (cổng mặc định 5000):
+
+```
+java -cp bin vn.dau.xephang.mang.MayChu 5000
+```
+
+Mỗi khách, quầy hoặc màn hình bảng mở một cửa sổ khác:
+
+```
+java -cp bin vn.dau.xephang.mang.MayKhach localhost 5000
+```
+
+| Lệnh | Ai dùng | Ý nghĩa |
+|------|---------|---------|
+| `LAY <A\|B\|C>` | khách | lấy số theo loại: A gửi tiền, B rút tiền, C tư vấn |
+| `QUAY <tên> <A\|B\|C>` | quầy | đăng ký quầy và loại phục vụ (mỗi kết nối một quầy) |
+| `GOI` | quầy | gọi số kế tiếp (chờ tối đa 3 giây nếu hàng trống) |
+| `VANG` | quầy | khách vừa gọi không có mặt: lần đầu về cuối hàng, lần hai huỷ vé |
+| `BANG` | mọi người | xem bảng hiện tại (bảng cũng được phát tự động mỗi khi thay đổi) |
+| `THONGKE` | mọi người | thời gian chờ trung bình theo loại, số khách mỗi quầy, giờ cao điểm |
+| `THOAT` | mọi người | ngắt kết nối |
+
+Giới hạn: 100 vé chờ mỗi loại, 20 kết nối cùng lúc. Phản hồi lỗi bắt đầu bằng `LOI`.
+
+`kiemthu.bat` sẽ được bổ sung ở đợt cuối.

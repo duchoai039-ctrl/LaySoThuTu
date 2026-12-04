@@ -119,6 +119,9 @@ public final class HeThongXepHang {
 
     public synchronized String bang() { return taoBang(); }
 
+    // Phát lại bảng hiện tại, ví dụ khi có màn hình mới nối vào.
+    public synchronized void phatLaiBang() { phatBang.accept(taoBang()); }
+
     // Bản chụp để thống kê; danh sách gốc vẫn có thể thay đổi bởi các quầy.
     public synchronized List<LuotPhucVu> lichSu() { return List.copyOf(lichSu); }
 

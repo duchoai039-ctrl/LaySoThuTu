@@ -47,7 +47,7 @@ Bản làm lại phải tránh các lỗi sau; mỗi dòng có test tương ứn
 | Lỗi ở bản nháp | Cách làm ở bản này | Thuộc |
 |----------------|--------------------|-------|
 | Cấp số và đưa vào hàng là hai bước tách rời: 8 luồng lấy 20.000 số thì 1.681–6.844 lần gọi sai thứ tự. Bài kiểm tra cũ chỉ kiểm trùng và mất nên không phát hiện | Mỗi loại một khoá; `incrementAndGet` và `offer` nằm chung một khối `synchronized`. Test kiểm cả thứ tự, chạy 5 lần | F02 |
-| Ghi socket trong lúc giữ khoá: một khách chậm có thể làm kẹt mọi quầy | Chụp chuỗi bảng trong khoá, gửi ngoài khoá | F08 |
+| Ghi socket trong lúc giữ khoá: một khách chậm có thể làm kẹt mọi quầy | Bảng được chụp và đặt vào hàng phát (chỉ giữ bảng mới nhất) ngay trong khoá, nên các bảng không đến sai thứ tự; một luồng phát riêng ghi socket ngoài khoá, khách chậm không làm kẹt quầy | F08 |
 | Quầy ngắt kết nối vẫn nằm trên bảng; hai kết nối trùng tên quầy ghi đè nhau | Gỡ quầy trong `finally`; đăng ký bằng `putIfAbsent`, trùng tên thì báo lỗi | F07 |
 | Dùng `CopyOnWriteArrayList`, `partitioningBy`, `newCachedThreadPool` (không có trong slide) | `ArrayList` + `synchronized` + `List.copyOf`; `groupingBy`; `newFixedThreadPool(20)` | F05, F10, F13 |
 | Báo lỗi lẫn lộn `null`, chuỗi, ngoại lệ | Mọi phép nghiệp vụ trả `KetQua<T>` (sealed) | Tất cả |

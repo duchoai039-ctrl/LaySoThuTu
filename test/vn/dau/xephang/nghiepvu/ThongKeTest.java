@@ -44,6 +44,12 @@ class ThongKeTest {
     }
 
     @Test
+    void tomTatKhongBiaSo0ChoNhomChuaCoDuLieu() {
+        String s = ThongKe.tomTat(List.of(luot(LoaiDichVu.A, "Q1", SANG, 60)));
+        assertTrue(s.endsWith("cho TB cao diem 60.0, gio thuong chua co"), s);
+    }
+
+    @Test
     void quayChuaPhucVuAiKhongXuatHien() {
         assertFalse(ThongKe.soKhachTheoQuay(List.of(luot(LoaiDichVu.A, "Q1", SANG, 1))).containsKey("Q2"));
     }
