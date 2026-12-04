@@ -1,0 +1,17 @@
+# Tệp biên dịch
+bin/
+out/
+*.class
+sources.txt
+
+# IDE
+.vscode/
+.idea/
+.settings/
+.project
+.classpath
+
+# Tệp làm việc riêng trên máy, không đưa lên git
+CLAUDE.md
+PLAN.md
+.claude/
