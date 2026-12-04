@@ -31,6 +31,7 @@ Ký hiệu `(đề)` là kỹ thuật đề bắt buộc nhưng không có trong
 | F11 | Thống kê số khách mỗi quầy | Dữ liệu và Streams | Quầy chưa phục vụ ai; đọc thống kê trong lúc quầy đang gọi | Streams, groupingBy, counting (Ch2) | F03 | |
 | F12 | Khách vắng về cuối hàng một lần | Mở rộng | Vắng lần 2: huỷ vé; báo vắng khi quầy chưa gọi ai; hàng đầy lúc đưa về; giữ nguyên số cũ | record (Ch6), synchronized (Ch4) | F03, F04 | |
 | F13 | Giờ cao điểm | Mở rộng | Đúng mốc giờ bắt đầu và kết thúc; kiểm thử không phụ thuộc giờ thật | LocalTime, Clock `(đề)`, groupingBy (Ch2) | F01, F10 | |
+| F14 | Lưu và nạp lịch sử phục vụ ra CSV | Luật chung 1.2 | Tệp chưa có; dòng hỏng thì báo số dòng và dừng, không ghi đè; máy tắt giữa lúc ghi; tên quầy có dấu phẩy | try-with-resources, ngoại lệ tự định nghĩa (Ch6), Files (đề) | F01, F10 | |
 
 ## Đã chốt (2026-11-06)
 
@@ -38,7 +39,7 @@ Ký hiệu `(đề)` là kỹ thuật đề bắt buộc nhưng không có trong
 2. **Quầy:** đăng ký trước loại phục vụ bằng `QUAY <tên> <loại>`, sau đó chỉ cần gõ `GOI`. Mỗi quầy phục vụ một loại.
 3. **Loại dịch vụ:** enum cố định gồm A (gửi tiền), B (rút tiền), C (tư vấn). Đề không quy định tên, nhóm có thể đổi.
 4. **Giới hạn:** hàng đợi 100 vé mỗi loại, tối đa 20 kết nối. Vượt quá thì báo lỗi rồi đóng kết nối.
-5. **Lưu tệp:** không làm, vì phần đề trên không yêu cầu. Cần đối chiếu lại với `main.pdf`.
+5. **Lưu tệp:** ban đầu chốt không làm. Sửa ngày 2026-12-04 sau khi đọc `de-tai-45.pdf`: luật chung 1.2 buộc mọi đề lưu dữ liệu bằng tệp và có ngoại lệ tự định nghĩa, nên thêm F14.
 
 ## Bài học từ bản nháp cũ (thư mục `XepHang`, không nộp)
 
