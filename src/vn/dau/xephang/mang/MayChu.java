@@ -6,7 +6,9 @@ import java.net.BindException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.Clock;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
@@ -15,6 +17,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import vn.dau.xephang.luutru.LichSuCsv;
+import vn.dau.xephang.luutru.LuuTruException;
+import vn.dau.xephang.model.LuotPhucVu;
 import vn.dau.xephang.nghiepvu.HeThongXepHang;
 
 // Máy chủ TCP (F05, F08): luồng chính chỉ accept, mỗi kết nối một ClientHandler trên bể luồng cố định;
@@ -31,11 +36,16 @@ public final class MayChu implements AutoCloseable {
     // Chỉ giữ bảng mới nhất: mỗi bảng là ảnh chụp đầy đủ, nên khách chậm bỏ lỡ bảng trung gian cũng không sai.
     private final BlockingQueue<String> bangChoPhat = new ArrayBlockingQueue<>(1);
     private final HeThongXepHang heThong;
+    private final LichSuCsv khoLichSu;
     private final Thread luongPhat;
+    private volatile boolean dangDong; // cờ trạng thái giữa các luồng (Ch4: volatile cho cờ)
 
-    public MayChu(int cong, Clock dongHo) throws IOException {
+    // Nạp lịch sử trước khi mở cổng: tệp hỏng thì dừng luôn, không ghi đè lịch sử rỗng lên dữ liệu cũ.
+    public MayChu(int cong, Clock dongHo, Path tepLichSu) throws IOException, LuuTruException {
+        khoLichSu = new LichSuCsv(tepLichSu);
+        List<LuotPhucVu> lichSuCu = khoLichSu.docTatCa();
         server = new ServerSocket(cong);
-        heThong = new HeThongXepHang(dongHo, this::xepBangChoPhat);
+        heThong = new HeThongXepHang(dongHo, this::xepBangChoPhat, lichSuCu);
         luongPhat = new Thread(this::phatBangLienTuc, "phat-bang");
         luongPhat.setDaemon(true);
         luongPhat.start();
@@ -81,9 +91,20 @@ public final class MayChu implements AutoCloseable {
                     out.println(bang);
                     if (out.checkError()) nguoiNghe.remove(out); // kết nối đã đứt
                 }
+                luuLichSu(); // bảng đổi đúng lúc lịch sử đổi (gọi số, báo vắng)
             }
         } catch (InterruptedException e) {
             // máy chủ đóng
+        }
+    }
+
+    // shortcut: ghi đè cả tệp mỗi lần, ổn với vài nghìn lượt mỗi ngày; nhiều hơn thì chuyển sang ghi nối tiếp.
+    private synchronized void luuLichSu() {
+        try {
+            khoLichSu.ghiTatCa(heThong.lichSu());
+        } catch (LuuTruException e) {
+            // Lúc đang đóng, luồng phát bị ngắt giữa chừng ghi là bình thường: close() sẽ lưu lại lần cuối.
+            if (!dangDong) System.err.println("Loi luu lich su: " + e.getMessage());
         }
     }
 
@@ -98,17 +119,30 @@ public final class MayChu implements AutoCloseable {
 
     @Override
     public void close() throws IOException {
+        dangDong = true;
         server.close();
+        // Chờ luồng phát dừng hẳn rồi mới lưu lần cuối: nếu không, nó có thể còn ghi tệp sau khi close() trả về.
         luongPhat.interrupt();
+        try {
+            luongPhat.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        luuLichSu();
         for (PrintWriter out : nguoiNghe) out.close(); // đóng luồng ra cũng đóng socket, gỡ các handler đang chờ đọc
         pool.shutdownNow();
     }
 
     public static void main(String[] args) {
         int cong = args.length > 0 ? Integer.parseInt(args[0]) : CONG_MAC_DINH;
-        try (MayChu mayChu = new MayChu(cong, Clock.systemDefaultZone())) {
-            System.out.println("May chu lay so dang chay o cong " + mayChu.cong() + ". Ctrl+C de dung.");
+        Path tep = Path.of("data", "lich-su.csv");
+        try (MayChu mayChu = new MayChu(cong, Clock.systemDefaultZone(), tep)) {
+            System.out.println("May chu lay so dang chay o cong " + mayChu.cong() + ", lich su luu o " + tep
+                    + ". Ctrl+C de dung.");
             mayChu.chay();
+        } catch (LuuTruException e) {
+            System.err.println(e.getMessage() + ". Sua hoac doi ten tep " + tep + " roi chay lai.");
+            System.exit(1);
         } catch (BindException e) {
             System.err.println("Cong " + cong + " dang bi chuong trinh khac chiem. Tat chuong trinh do hoac chon cong khac.");
             System.exit(1);

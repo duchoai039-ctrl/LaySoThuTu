@@ -17,11 +17,14 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 // F05–F09 qua socket thật trên localhost.
 class MayChuTest {
@@ -63,12 +66,20 @@ class MayChuTest {
         @Override public void close() throws IOException { s.close(); }
     }
 
+    @TempDir
+    Path thuMuc;
+
     @BeforeEach
-    void batMayChu() throws IOException {
-        mayChu = new MayChu(0, Clock.systemDefaultZone());
-        Thread t = new Thread(mayChu::chay);
+    void batMayChu() throws Exception {
+        mayChu = batMayChuMoi(0);
+    }
+
+    private MayChu batMayChuMoi(int cong) throws Exception {
+        MayChu mc = new MayChu(cong, Clock.systemDefaultZone(), thuMuc.resolve("lich-su.csv"));
+        Thread t = new Thread(mc::chay);
         t.setDaemon(true);
         t.start();
+        return mc;
     }
 
     @AfterEach
@@ -227,6 +238,29 @@ class MayChuTest {
 
     @Test
     void congDaBiChiem() {
-        assertThrows(BindException.class, () -> new MayChu(mayChu.cong(), Clock.systemDefaultZone()).close());
+        assertThrows(BindException.class,
+                () -> new MayChu(mayChu.cong(), Clock.systemDefaultZone(), thuMuc.resolve("khac.csv")).close());
+    }
+
+    // Luật chung: dữ liệu lưu bằng tệp. Tắt máy chủ rồi bật lại thì thống kê vẫn còn.
+    @Test
+    void tatBatLaiVanConLichSu() throws Exception {
+        KetNoi khach = new KetNoi();
+        KetNoi quay = new KetNoi();
+        khach.gui("LAY C");
+        quay.gui("QUAY Q7 C");
+        assertTrue(quay.gui("GOI").startsWith("GOI C001"));
+        for (KetNoi k : moDaMo) k.close();
+        moDaMo.clear();
+        mayChu.close();
+
+        assertTrue(Files.readString(thuMuc.resolve("lich-su.csv")).contains(",C,"), "tep phai co luot vua goi");
+        mayChu = batMayChuMoi(0);
+        assertTrue(new KetNoi().gui("THONGKE").startsWith("THONGKE da phuc vu 1"));
+    }
+
+    @Test
+    void tenQuayCoDauPhayBiTuChoi() throws IOException {
+        assertTrue(new KetNoi().gui("QUAY Q,1 A").contains("chi gom chu, so"));
     }
 }

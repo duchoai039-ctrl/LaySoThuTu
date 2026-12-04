@@ -41,8 +41,14 @@ public final class HeThongXepHang {
 
     // phatBang được gọi bên trong khoá để các bảng đi ra đúng thứ tự, nên nó phải trả về ngay (không ghi socket trực tiếp).
     public HeThongXepHang(Clock dongHo, Consumer<String> phatBang) {
+        this(dongHo, phatBang, List.of());
+    }
+
+    // lichSuCu: lịch sử nạp lại từ tệp khi máy chủ khởi động, để thống kê không mất sau khi tắt.
+    public HeThongXepHang(Clock dongHo, Consumer<String> phatBang, List<LuotPhucVu> lichSuCu) {
         this.dongHo = dongHo;
         this.phatBang = phatBang;
+        this.lichSu.addAll(lichSuCu);
         for (LoaiDichVu loai : LoaiDichVu.values()) {
             boDem.put(loai, new AtomicInteger());
             hangDoi.put(loai, new ArrayBlockingQueue<>(SUC_CHUA));
@@ -65,6 +71,9 @@ public final class HeThongXepHang {
     // F07 (phần nghiệp vụ): mỗi tên quầy chỉ một nơi dùng, mỗi quầy phục vụ một loại.
     public KetQua<LoaiDichVu> dangKyQuay(String ten, LoaiDichVu loai) {
         if (ten == null || ten.isBlank()) return KetQua.thatBai("Ten quay khong duoc rong");
+        // Tên được ghi vào tệp CSV, nên không cho dấu phẩy hay ký tự lạ.
+        if (!ten.matches("[A-Za-z0-9_-]{1,20}"))
+            return KetQua.thatBai("Ten quay chi gom chu, so, dau _ va -, toi da 20 ky tu");
         LoaiDichVu cu = quayDaDangKy.putIfAbsent(ten, loai);
         if (cu != null) return KetQua.thatBai("Ten quay " + ten + " dang duoc dung");
         return KetQua.thanhCong(loai);
