@@ -15,3 +15,6 @@ sources.txt
 CLAUDE.md
 PLAN.md
 .claude/
+
+# Kết quả kiemthu.bat đổi mỗi lần chạy, chỉ dùng để dán vào báo cáo
+docs/ket-qua-kiem-thu.txt

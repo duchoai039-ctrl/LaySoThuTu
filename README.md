@@ -55,4 +55,22 @@ java -cp bin vn.dau.xephang.mang.MayKhach localhost 5000
 
 Giới hạn: 100 vé chờ mỗi loại, 20 kết nối cùng lúc. Phản hồi lỗi bắt đầu bằng `LOI`.
 
-`kiemthu.bat` sẽ được bổ sung ở đợt cuối.
+## Kiểm thử bằng một lệnh
+
+```
+.\kiemthu.bat
+```
+
+Lệnh này xoá `bin\`, biên dịch lại toàn bộ `src\` và `test\` với `--release 21`, chạy toàn bộ test JUnit 5 lần (đề có đa luồng), in từng lần đạt hay hỏng rồi in dòng tổng kết `KẾT QUẢ: ĐẠT` hoặc `KẾT QUẢ: HỎNG`. Có test hỏng thì mã thoát khác 0. Toàn bộ kết quả ghi vào [docs/ket-qua-kiem-thu.txt](docs/ket-qua-kiem-thu.txt).
+
+## Sơ đồ
+
+Các tệp `.drawio.png` trong [docs/so-do/](docs/so-do/) vừa là ảnh, vừa mở và sửa được bằng draw.io.
+
+| Tệp | Nội dung |
+|-----|----------|
+| `1-phan-ra-chuc-nang` | Cây chức năng F01–F13 |
+| `2-kien-truc-tang` | Ba tầng mạng, nghiệp vụ, dữ liệu và chiều phụ thuộc |
+| `3-so-do-lop` | Sơ đồ lớp UML |
+| `4a-tuan-tu-lay-so`, `4b-tuan-tu-goi-so`, `4c-tuan-tu-khach-vang` | Sơ đồ tuần tự ba luồng chính |
+| `5-luu-do-loi` | Lưu đồ phần lõi: lấy số, gọi số, khách vắng |
