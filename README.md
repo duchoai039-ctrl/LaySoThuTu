@@ -1,6 +1,6 @@
 # Đ41: Lấy số thứ tự và nhiều quầy phục vụ
 
-Bài tập lớn AJP201 (Java nâng cao, ĐH Kiến trúc Đà Nẵng). Khách lấy số theo loại dịch vụ, các quầy gọi số kế tiếp qua máy chủ TCP; bảng hiển thị phát cho mọi khách.
+Bài tập lớn AJP20101 (Java nâng cao, ĐH Kiến trúc Đà Nẵng). Khách lấy số theo loại dịch vụ, các quầy gọi số kế tiếp qua máy chủ TCP; bảng hiển thị phát cho mọi khách.
 
 - Bảng chức năng: [docs/danh-sach-chuc-nang.md](docs/danh-sach-chuc-nang.md)
 - Sơ đồ: `docs/so-do/`
